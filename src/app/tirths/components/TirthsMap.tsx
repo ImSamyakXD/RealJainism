@@ -126,6 +126,7 @@ export default function TirthsMap({
 }: Props) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const canvasRendererRef = useRef<L.Canvas | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
 
@@ -134,6 +135,7 @@ export default function TirthsMap({
   const [userLocationName, setUserLocationName] = useState<string>('');
   const [locating, setLocating] = useState(false);
   const [showNearbyDrawer, setShowNearbyDrawer] = useState(false);
+  const [nearbyLimit, setNearbyLimit] = useState(30);
 
   // Filter tirths by category
   const filteredTirths = useMemo(() => {
@@ -153,27 +155,49 @@ export default function TirthsMap({
       .sort((a, b) => a.distance - b.distance);
   }, [tirths, userCoords]);
 
+  // Memoized category counts for filter pills
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: tirths.length,
+      atishay: 0,
+      siddh: 0,
+      heritage: 0,
+    };
+    tirths.forEach((t) => {
+      const grp = getTirthGroup(t.tirth_type);
+      counts[grp] = (counts[grp] || 0) + 1;
+    });
+    return counts;
+  }, [tirths]);
+
   // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    // Centered on central India
+    // Centered on central India with Canvas rendering for smooth 60fps pan/zoom
+    const canvasRenderer = L.canvas({ padding: 0.5 });
+    canvasRendererRef.current = canvasRenderer;
+
     const map = L.map(mapContainerRef.current, {
       center: [23.2, 78.8],
       zoom: 5.4,
       minZoom: 4,
       maxZoom: 18,
       zoomControl: false,
+      preferCanvas: true,
+      markerZoomAnimation: false,
     });
 
     // Add zoom control at top-right
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // OpenStreetMap standard tile layer
+    // OpenStreetMap standard tile layer (updateWhenIdle reduces main-thread churn while panning)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
       maxZoom: 19,
+      updateWhenIdle: true,
+      keepBuffer: 2,
     }).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
@@ -183,6 +207,7 @@ export default function TirthsMap({
     return () => {
       map.remove();
       mapInstanceRef.current = null;
+      canvasRendererRef.current = null;
     };
   }, []);
 
@@ -190,6 +215,7 @@ export default function TirthsMap({
   useEffect(() => {
     const map = mapInstanceRef.current;
     const markersLayer = markersLayerRef.current;
+    const canvasRenderer = canvasRendererRef.current;
     if (!map || !markersLayer) return;
 
     markersLayer.clearLayers();
@@ -206,65 +232,46 @@ export default function TirthsMap({
       const lat = Number(tirth.latitude);
       const lon = Number(tirth.longitude);
       const colors = getMarkerColor(tirth.tirth_type);
-      const dist = userCoords
-        ? getDistanceKm(userCoords[0], userCoords[1], lat, lon)
-        : null;
 
-      // Custom HTML Pin
-      const iconHtml = `
-        <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;">
-          <div style="
-            position: absolute;
-            width: 32px;
-            height: 32px;
-            background: ${colors.bg};
-            border: 2px solid ${colors.border};
-            border-radius: 50% 50% 50% 0;
-            transform: rotate(-45deg);
-            box-shadow: 0 4px 14px ${colors.glow};
-            transition: transform 0.2s ease;
-          "></div>
-          <div style="
-            position: relative;
-            z-index: 2;
-            width: 10px;
-            height: 10px;
-            background: #ffffff;
-            border-radius: 50%;
-            margin-top: -3px;
-          "></div>
-        </div>
-      `;
-
-      const customIcon = L.divIcon({
-        className: 'custom-tirth-pin',
-        html: iconHtml,
-        iconSize: [34, 34],
-        iconAnchor: [17, 34],
-        popupAnchor: [0, -32],
+      // Canvas circleMarker is 100x faster than hundreds of DOM divIcons
+      const marker = L.circleMarker([lat, lon], {
+        renderer: canvasRenderer || undefined,
+        radius: 7,
+        fillColor: colors.bg,
+        color: colors.border,
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.92,
       });
 
-      const popupHtml = `
-        <div style="font-family: inherit; width: 260px; color: #1e1e1e;">
-          <div style="position: relative; height: 110px; border-radius: 10px; overflow: hidden; margin-bottom: 8px;">
-            <img src="${tirth.cover_image_url || '/assets/images/tirth-finder-fallback.png'}" alt="${tirth.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/images/tirth-finder-fallback.png'" />
-            <div style="position: absolute; top: 6px; left: 6px; background: ${colors.bg}; color: #ffffff; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 9999px; text-transform: uppercase;">
-              ${tirth.tirth_type.replace('_', ' ')}
+      // Lazy popup builder: only constructs HTML & <img> when clicked
+      marker.bindPopup(
+        () => {
+          const dist = userCoords
+            ? getDistanceKm(userCoords[0], userCoords[1], lat, lon)
+            : null;
+          return `
+            <div style="font-family: inherit; width: 260px; color: #1e1e1e;">
+              <div style="position: relative; height: 110px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: #f3f4f6;">
+                <img src="${tirth.cover_image_url || '/assets/images/tirth-finder-fallback.png'}" alt="${tirth.name}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/images/tirth-finder-fallback.png'" />
+                <div style="position: absolute; top: 6px; left: 6px; background: ${colors.bg}; color: #ffffff; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 9999px; text-transform: uppercase;">
+                  ${tirth.tirth_type.replace('_', ' ')}
+                </div>
+              </div>
+              <h4 style="margin: 0; font-size: 13px; font-weight: 900; line-height: 1.25; color: #111;">${tirth.name}</h4>
+              ${tirth.hindi_name ? `<p style="margin: 2px 0 6px 0; font-size: 11px; color: #8C6D3B; font-weight: 700;">${tirth.hindi_name}</p>` : ''}
+              <p style="margin: 0 0 6px 0; font-size: 11px; color: #555;">📍 ${tirth.city}, ${tirth.state}</p>
+              ${dist !== null ? `<div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;">⚡ ${dist} km from your location</div>` : ''}
+              <div style="display: flex; gap: 6px; margin-top: 6px;">
+                <a href="/tirths/${tirth.slug}" style="flex: 1; text-align: center; background: #C8965A; color: #ffffff; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; text-decoration: none;">View Details</a>
+                <a href="${tirth.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${tirth.latitude},${tirth.longitude}`}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; background: #f3f4f6; color: #111; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; text-decoration: none;">Map ↗</a>
+              </div>
             </div>
-          </div>
-          <h4 style="margin: 0; font-size: 13px; font-weight: 900; line-height: 1.25; color: #111;">${tirth.name}</h4>
-          ${tirth.hindi_name ? `<p style="margin: 2px 0 6px 0; font-size: 11px; color: #8C6D3B; font-weight: 700;">${tirth.hindi_name}</p>` : ''}
-          <p style="margin: 0 0 6px 0; font-size: 11px; color: #555;">📍 ${tirth.city}, ${tirth.state}</p>
-          ${dist !== null ? `<div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;">⚡ ${dist} km from your location</div>` : ''}
-          <div style="display: flex; gap: 6px; margin-top: 6px;">
-            <a href="/tirths/${tirth.slug}" style="flex: 1; text-align: center; background: #C8965A; color: #ffffff; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; text-decoration: none;">View Details</a>
-            <a href="${tirth.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${tirth.latitude},${tirth.longitude}`}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; background: #f3f4f6; color: #111; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; text-decoration: none;">Map ↗</a>
-          </div>
-        </div>
-      `;
+          `;
+        },
+        { maxWidth: 280 }
+      );
 
-      const marker = L.marker([lat, lon], { icon: customIcon });
-      marker.bindPopup(popupHtml, { maxWidth: 280 });
       markersLayer.addLayer(marker);
     });
   }, [filteredTirths, userCoords]);
@@ -489,10 +496,7 @@ export default function TirthsMap({
           </span>
 
           {Object.entries(CATEGORIES).map(([key, item]) => {
-            const count =
-              key === 'all'
-                ? tirths.length
-                : tirths.filter((t) => getTirthGroup(t.tirth_type) === key).length;
+            const count = categoryCounts[key] || 0;
             const isActive = selectedCategory === key;
 
             return (
@@ -569,7 +573,7 @@ export default function TirthsMap({
 
             {/* List of Nearby Tirths */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-              {nearbyTirths.map((t, idx) => {
+              {nearbyTirths.slice(0, nearbyLimit).map((t, idx) => {
                 const group = getTirthGroup(t.tirth_type);
                 const meta = CATEGORIES[group] || CATEGORIES.all;
 
@@ -609,6 +613,16 @@ export default function TirthsMap({
                   </div>
                 );
               })}
+
+              {nearbyLimit < nearbyTirths.length && (
+                <button
+                  type="button"
+                  onClick={() => setNearbyLimit((prev) => prev + 30)}
+                  className="w-full py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs font-black uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-all"
+                >
+                  Show More ({nearbyTirths.length - nearbyLimit} remaining)
+                </button>
+              )}
             </div>
           </div>
         )}

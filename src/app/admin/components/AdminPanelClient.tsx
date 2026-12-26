@@ -4,8 +4,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/ui/AppIcon';
 import AppLogo from '@/components/ui/AppLogo';
+import StavanAdminTab from './StavanAdminTab';
 
-type TabType = 'overview' | 'tirths' | 'wallpapers' | 'ringtones' | 'events' | 'sql';
+type TabType = 'overview' | 'tirths' | 'wallpapers' | 'ringtones' | 'events' | 'stavan' | 'sql';
 
 interface TirthItem {
   id?: string;
@@ -291,7 +292,7 @@ export default function AdminPanelClient() {
   };
 
   // Generic File Upload Handler
-  const handleFileUpload = async (file: File, folder: 'wallpapers' | 'ringtones' | 'tirths' | 'events'): Promise<string | null> => {
+  const handleFileUpload = async (file: File, folder: 'wallpapers' | 'ringtones' | 'tirths' | 'events' | 'stavan'): Promise<string | null> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('folder', folder);
@@ -775,6 +776,12 @@ export default function AdminPanelClient() {
             icon="CalendarIcon"
             label="Panchang Parv"
             count={events.length}
+          />
+          <TabButton
+            active={activeTab === 'stavan'}
+            onClick={() => setActiveTab('stavan')}
+            icon="BookOpenIcon"
+            label="Stavan & Bhakti"
           />
           <TabButton
             active={activeTab === 'sql'}
@@ -1659,6 +1666,13 @@ export default function AdminPanelClient() {
               </div>
             )}
           </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* STAVAN & BHAKTI TAB */}
+        {/* ========================================================================= */}
+        {activeTab === 'stavan' && (
+          <StavanAdminTab showToast={showToast} handleFileUpload={handleFileUpload} />
         )}
 
         {/* ========================================================================= */}

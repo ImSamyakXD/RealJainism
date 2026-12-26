@@ -1,12 +1,17 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Icon from '@/components/ui/AppIcon';
 import { supabase } from '@/lib/supabase';
 import tirthsFallback from '@/data/tirths-data.json';
-import TirthDisclaimerModal from './TirthDisclaimerModal';
+
+const TirthDisclaimerModal = dynamic(() => import('./TirthDisclaimerModal'), {
+  ssr: false,
+});
+
+const PAGE_SIZE = 18;
 
 // Dynamically import TirthsMap to avoid SSR Leaflet window errors
 const TirthsMap = dynamic(() => import('./TirthsMap'), {
@@ -65,6 +70,8 @@ export default function TirthsClient() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'atishay' | 'siddh' | 'heritage'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const gridTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function fetchTirths() {
@@ -151,6 +158,39 @@ export default function TirthsClient() {
   }, [tirths, query, stateFilter, categoryFilter]);
 
   const hasFilters = query || stateFilter || categoryFilter !== 'all';
+
+  // Reset to page 1 when filters or search change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, stateFilter, categoryFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedTirths = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | 'ellipsis')[] = [1];
+    if (safePage > 3) pages.push('ellipsis');
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (safePage < totalPages - 2) pages.push('ellipsis');
+    pages.push(totalPages);
+    return pages;
+  }, [totalPages, safePage]);
+
+  const handlePageChange = (page: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, page));
+    setCurrentPage(clamped);
+    gridTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
@@ -378,6 +418,7 @@ export default function TirthsClient() {
       {/* ── VIEW MODE: Grid Section ────────────────────────── */}
       {viewMode === 'grid' && (
         <>
+          <div ref={gridTopRef} className="scroll-mt-24" />
           {/* Secondary State Filter + Active Tags */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -403,7 +444,11 @@ export default function TirthsClient() {
             </div>
 
             <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-              {loading ? 'Loading...' : `${filtered.length} ${filtered.length === 1 ? 'Tirth' : 'Tirths'} found`}
+              {loading
+                ? 'Loading...'
+                : filtered.length > 0
+                ? `Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, filtered.length)} of ${filtered.length} ${filtered.length === 1 ? 'Tirth' : 'Tirths'}`
+                : '0 Tirths found'}
             </p>
           </div>
 
@@ -423,26 +468,29 @@ export default function TirthsClient() {
             </div>
           ) : filtered.length > 0 ? (
             /* Tirth Cards Grid */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtered.map((tirth) => {
-                const typeInfo = TYPE_LABELS[tirth.tirth_type] || TYPE_LABELS.other;
-                return (
-                  <Link
-                    key={tirth.id}
-                    href={`/tirths/${tirth.slug}`}
-                    className="group bg-card border border-border rounded-2xl overflow-hidden card-hover flex flex-col"
-                  >
-                    {/* Cover Image */}
-                    <div className="relative h-48 overflow-hidden bg-muted/40">
-                      <img
-                        src={tirth.cover_image_url || '/assets/images/tirth-finder-fallback.png'}
-                        alt={tirth.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            '/assets/images/tirth-finder-fallback.png';
-                        }}
-                      />
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {paginatedTirths.map((tirth) => {
+                  const typeInfo = TYPE_LABELS[tirth.tirth_type] || TYPE_LABELS.other;
+                  return (
+                    <Link
+                      key={tirth.id}
+                      href={`/tirths/${tirth.slug}`}
+                      className="group bg-card border border-border rounded-2xl overflow-hidden card-hover flex flex-col"
+                    >
+                      {/* Cover Image */}
+                      <div className="relative h-48 overflow-hidden bg-muted/40">
+                        <img
+                          src={tirth.cover_image_url || '/assets/images/tirth-finder-fallback.png'}
+                          alt={tirth.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src =
+                              '/assets/images/tirth-finder-fallback.png';
+                          }}
+                        />
                       <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
                       <div className={`absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider ${typeInfo.color}`}>
                         <Icon name={typeInfo.icon} size={11} />
@@ -479,10 +527,64 @@ export default function TirthsClient() {
                         </span>
                       </div>
                     </div>
-                  </Link>
-                );
-              })}
-            </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <nav
+                  aria-label="Tirths pagination"
+                  className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage - 1)}
+                    disabled={safePage === 1}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card border border-border text-xs font-black uppercase tracking-wider text-foreground hover:border-primary/50 hover:text-primary disabled:opacity-40 disabled:pointer-events-none transition-all"
+                  >
+                    <Icon name="ChevronLeftIcon" size={14} />
+                    Prev
+                  </button>
+
+                  {pageNumbers.map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-2 text-xs font-bold text-muted-foreground select-none"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handlePageChange(item)}
+                        aria-current={item === safePage ? 'page' : undefined}
+                        className={`min-w-[38px] h-[38px] px-3 rounded-full text-xs font-black transition-all ${
+                          item === safePage
+                            ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
+                            : 'bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage + 1)}
+                    disabled={safePage === totalPages}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card border border-border text-xs font-black uppercase tracking-wider text-foreground hover:border-primary/50 hover:text-primary disabled:opacity-40 disabled:pointer-events-none transition-all"
+                  >
+                    Next
+                    <Icon name="ChevronRightIcon" size={14} />
+                  </button>
+                </nav>
+              )}
+            </>
           ) : (
             <div className="text-center py-20 bg-card/30 border border-border rounded-3xl">
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">

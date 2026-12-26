@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Panchang', href: '/panchang' },
   { label: 'Tirths', href: '/tirths' },
   { label: 'Chaturmas', href: '/chaturmas' },
+  { label: 'Stavan', href: '/stavan' },
   { label: 'Wallpapers', href: '/wallpapers' },
   { label: 'Ringtones', href: '/ringtones' },
 ];

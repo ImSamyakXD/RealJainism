@@ -24,9 +24,30 @@ export default function ChatClient() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showTelegramPopup, setShowTelegramPopup] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    try {
+      const dismissed = localStorage.getItem('jaingpt_telegram_popup_dismissed');
+      if (!dismissed) {
+        setShowTelegramPopup(true);
+      }
+    } catch {
+      setShowTelegramPopup(true);
+    }
+  }, []);
+
+  const dismissTelegramPopup = () => {
+    setShowTelegramPopup(false);
+    try {
+      localStorage.setItem('jaingpt_telegram_popup_dismissed', 'true');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -140,6 +161,82 @@ export default function ChatClient() {
 
   return (
     <div className="jain-gpt-wrapper">
+      {/* Aesthetic Blue Telegram Announcement Popup */}
+      {showTelegramPopup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="jaingpt-telegram-title"
+        >
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-sky-400/30 bg-gradient-to-br from-[#0b1b34] via-[#0f2547] to-[#081529] p-6 sm:p-7 text-white shadow-[0_24px_70px_-15px_rgba(14,165,233,0.45)] animate-in zoom-in-95 duration-200">
+            {/* Subtle blue ambient glow */}
+            <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-sky-400/20 blur-3xl" />
+
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={dismissTelegramPopup}
+              aria-label="Close popup"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-sky-200/70 transition-colors hover:bg-sky-400/15 hover:text-white"
+            >
+              <Icon name="XMarkIcon" size={18} />
+            </button>
+
+            <div className="relative z-10 flex flex-col items-center text-center">
+              {/* Telegram Paper Plane Icon */}
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 shadow-lg shadow-sky-500/30 ring-1 ring-white/20">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-7 w-7 text-white -ml-0.5"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M21.944 4.104a1.125 1.125 0 0 0-1.158-.165L2.697 11.46a1.125 1.125 0 0 0 .06 2.099l4.53 1.51 1.77 5.312a1.125 1.125 0 0 0 1.922.41l2.548-2.755 4.492 3.314a1.125 1.125 0 0 0 1.773-.672l2.63-15.493a1.125 1.125 0 0 0-.478-1.081ZM9.45 14.57l-.95 3.166-1.08-3.24 9.218-6.485-7.188 6.559Z" />
+                </svg>
+              </div>
+
+              <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-sky-300">
+                Now Available
+              </span>
+
+              <h2 id="jaingpt-telegram-title" className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                JainGPT is now on{' '}
+                <span className="bg-gradient-to-r from-sky-300 to-blue-400 bg-clip-text text-transparent">
+                  Telegram
+                </span>{' '}
+                too!!
+              </h2>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-sky-100/80">
+                Chat with JainGPT directly inside Telegram anytime — ask questions on Jain scriptures, Agams, and philosophy on the go.
+              </p>
+
+              <div className="mt-6 flex w-full flex-col sm:flex-row gap-2.5">
+                <a
+                  href="https://t.me/real_jainism_bot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={dismissTelegramPopup}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-sky-500/25 transition-all hover:from-sky-400 hover:to-blue-500 hover:shadow-sky-400/35"
+                >
+                  <span>Open on Telegram</span>
+                  <Icon name="ArrowTopRightOnSquareIcon" size={14} />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={dismissTelegramPopup}
+                  className="inline-flex items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/10 px-5 py-3 text-xs font-bold uppercase tracking-wider text-sky-200 transition-colors hover:bg-sky-500/20 hover:text-white"
+                >
+                  Ignore
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SCOPED CSS MATCHING JAIN-RAG EXACTLY */}
       <style jsx global>{`
         .jain-gpt-wrapper {

@@ -57,12 +57,11 @@ const features = [
     icon: 'SparklesIcon',
     label: 'Stavan',
     title: 'Stavan, Bhajan & Stotra',
-    description: 'A collection of devotional lyrics for daily recitation — coming soon.',
-    href: '/#stavan',
-    cta: 'Coming Soon',
+    description: 'A collection of sacred Stuti, Path, Stotra, Poojan, Aarti & Bhajan for daily recitation.',
+    href: '/stavan',
+    cta: 'Explore Stavan',
     span: 'lg:col-span-2',
     large: false,
-    comingSoon: true,
   },
 ];
 
@@ -220,7 +219,7 @@ export default function FeaturesSection() {
             </div>
           </div>
 
-          {/* Card: Stavan, Bhajan & Stotra — col-span-2 — coming soon */}
+          {/* Card: Stavan, Bhajan & Stotra — col-span-2 */}
           <div className="sm:col-span-2 bg-card p-6 sm:p-8 flex flex-col justify-between min-h-[180px] card-hover reveal reveal-delay-4 group relative overflow-hidden">
             <div className="absolute inset-0 blob-accent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -235,13 +234,16 @@ export default function FeaturesSection() {
                   Stavan, Bhajan & Stotra
                 </h3>
                 <p className="text-muted-foreground text-xs leading-relaxed font-medium max-w-xs">
-                  A collection of Jain devotional lyrics for daily recitation — announcement coming soon.
+                  A collection of sacred Stuti, Path, Stotra, Poojan, Aarti &amp; Bhajan for daily recitation.
                 </p>
               </div>
-              <div className="kalyanak-badge px-5 py-3 rounded-xl text-center flex-shrink-0">
-                <p className="text-xs font-black uppercase tracking-widest text-primary">Coming</p>
-                <p className="text-xs font-black uppercase tracking-widest text-primary">Soon</p>
-              </div>
+              <Link
+                href="/stavan"
+                className="relative z-10 flex-shrink-0 inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full text-xs font-black uppercase tracking-widest hover:bg-accent transition-all duration-200 shadow-md"
+              >
+                Explore Stavan
+                <Icon name="ArrowRightIcon" size={14} />
+              </Link>
             </div>
           </div>
         </div>

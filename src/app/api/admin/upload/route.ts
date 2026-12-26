@@ -124,6 +124,38 @@ export async function POST(req: Request) {
         lastUploadError = tirthErr?.message || 'tirth-photos upload exception';
         console.error('Supabase tirth-photos exception:', tirthErr);
       }
+    } else if (folder === 'stavan') {
+      try {
+        const { data: uploadData, error: uploadErr } = await mediaSupabaseAdmin.storage
+          .from('stavan-covers')
+          .upload(uniqueFileName, buffer, {
+            contentType: file.type || 'image/jpeg',
+            upsert: true,
+          });
+
+        if (!uploadErr && uploadData) {
+          const { data: pubData } = mediaSupabaseAdmin.storage
+            .from('stavan-covers')
+            .getPublicUrl(uniqueFileName);
+
+          if (pubData?.publicUrl) {
+            return NextResponse.json({
+              success: true,
+              url: pubData.publicUrl,
+              fileName: uniqueFileName,
+              size: file.size,
+              mimeType: file.type,
+              storage: 'supabase-bucket',
+            });
+          }
+        } else if (uploadErr) {
+          lastUploadError = uploadErr.message || 'stavan-covers bucket upload error';
+          console.error('Supabase stavan-covers bucket upload error:', uploadErr);
+        }
+      } catch (stavanErr: any) {
+        lastUploadError = stavanErr?.message || 'stavan-covers upload exception';
+        console.error('Supabase stavan-covers exception:', stavanErr);
+      }
     }
 
     // 2. In Serverless hosting (Netlify / Vercel / AWS Lambda), the filesystem is read-only
@@ -145,7 +177,7 @@ export async function POST(req: Request) {
 
     // 3. Local development file storage fallback
     try {
-      const safeFolder = ['wallpapers', 'ringtones', 'tirths', 'events'].includes(folder)
+      const safeFolder = ['wallpapers', 'ringtones', 'tirths', 'events', 'stavan'].includes(folder)
         ? folder
         : 'general';
       const uploadDir = path.join(process.cwd(), 'public', 'uploads', safeFolder);

@@ -1,11 +1,14 @@
 import React from 'react';
+import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import HeroSection from '@/app/components/HeroSection';
-import FeaturesSection from '@/app/components/FeaturesSection';
-import CommunitySection from '@/app/components/CommunitySection';
-import ContactSection from '@/app/components/ContactSection';
 import ScrollRevealInit from '@/app/components/ScrollRevealInit';
+
+const FeaturesSection = dynamic(() => import('@/app/components/FeaturesSection'));
+const CommunitySection = dynamic(() => import('@/app/components/CommunitySection'));
+const ContactSection = dynamic(() => import('@/app/components/ContactSection'));
+const WhatsappPopup = dynamic(() => import('@/app/components/WhatsappPopup'));
 
 export default function HomePage() {
   return (
@@ -19,6 +22,7 @@ export default function HomePage() {
       </main>
       <Footer />
       <ScrollRevealInit />
+      <WhatsappPopup />
     </>
   );
 }

@@ -1,5 +1,16 @@
 [
   {
+    "id": "231d88d3-6155-4441-a48e-bec171b67f5b",
+    "title": "1000156839",
+    "url": "https://vcojoqgwwfihjipkrxnp.supabase.co/storage/v1/object/public/Wallpapers/1000156839_1794627308904.png",
+    "width": 1080,
+    "height": 1920,
+    "format": "HD JPG",
+    "category": "Temples",
+    "downloads": 0,
+    "created_at": "2026-11-14T03:35:10.912691+00:00"
+  },
+  {
     "id": "de34b5e1-0912-4708-957e-d391a7be4b10",
     "title": "1000146135",
     "url": "https://vcojoqgwwfihjipkrxnp.supabase.co/storage/v1/object/public/Wallpapers/1000146135_1794626950452.jpg",
@@ -20,17 +31,6 @@
     "category": "Temples",
     "downloads": 0,
     "created_at": "2026-11-14T03:04:59.800044+00:00"
-  },
-  {
-    "id": "59961782-2620-4e4f-9104-9c95c62e694e",
-    "title": "Wallpaper 69",
-    "url": "https://vcojoqgwwfihjipkrxnp.supabase.co/storage/v1/object/public/Wallpapers/test_secret.txt",
-    "width": 1080,
-    "height": 1920,
-    "format": "HD JPG",
-    "category": "Temples",
-    "downloads": 0,
-    "created_at": "2026-11-14T02:41:54.614423+00:00"
   },
   {
     "id": "4c1a0ccb-fcf7-4751-808f-279caf6f892e",

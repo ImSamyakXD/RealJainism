@@ -1,13 +1,29 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
-import ChatWidget from '@/components/ChatWidget';
+import dynamic from 'next/dynamic';
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari, Yatra_One } from 'next/font/google';
 import '../styles/tailwind.css';
+
+const ChatWidget = dynamic(() => import('@/components/ChatWidget'));
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-plus-jakarta',
+  display: 'swap',
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-devanagari',
+  display: 'swap',
+});
+
+const yatraOne = Yatra_One({
+  subsets: ['devanagari', 'latin'],
+  weight: ['400'],
+  variable: '--font-yatra-one',
   display: 'swap',
 });
 
@@ -43,8 +59,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="hi" className={plusJakarta.variable}>
-      <body className={plusJakarta.className}>
+    <html lang="hi" className={`${plusJakarta.variable} ${notoDevanagari.variable} ${yatraOne.variable}`}>
+      <body className={`${plusJakarta.className} ${notoDevanagari.variable} ${yatraOne.variable}`}>
         {children}
         <ChatWidget />
 
