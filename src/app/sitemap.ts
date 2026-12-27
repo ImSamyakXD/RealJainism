@@ -3,8 +3,7 @@ import { fetchAllStavans } from '@/lib/stavan';
 import { supabase } from '@/lib/supabase';
 import tirthsFallback from '@/data/tirths-data.json';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://realjainism.bot.cd').replace(/\/$/, '');
@@ -23,13 +22,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Fetch all published Stavan, Poojan, Stotra, Path, Aarti & Bhajan entries
-  const stavans = await fetchAllStavans(false);
-  const stavanRoutes: MetadataRoute.Sitemap = stavans.map((item) => ({
-    url: `${base}/stavan/${item.slug}`,
-    lastModified: item.updated_at ? new Date(item.updated_at) : now,
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
+  let stavanRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const stavans = await fetchAllStavans(false);
+    stavanRoutes = stavans.map((item) => ({
+      url: `${base}/stavan/${item.slug}`,
+      lastModified: item.updated_at ? new Date(item.updated_at) : now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    }));
+  } catch {
+    // keep static and tirth routes if stavan fetch fails
+  }
 
   // Fetch all published Tirths from Supabase + merge with fallback JSON (deduplicated by slug)
   const tirthMap = new Map<string, Date>();

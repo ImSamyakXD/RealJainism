@@ -28,6 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: fullTitle,
     description: entry.content.slice(0, 155).replace(/\n/g, ' '),
+    alternates: {
+      canonical: `/stavan/${entry.slug}`,
+    },
     openGraph: entry.cover_image_url
       ? {
           title: fullTitle,

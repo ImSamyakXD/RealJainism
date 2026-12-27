@@ -9,6 +9,9 @@ import RingtonesClient from './components/RingtonesClient';
 export const metadata = {
   title: 'Jain Devotional Ringtones & Mantras — RealJainism',
   description: 'Download peaceful Jain ringtones, Navkar Mantra tunes, Bhaktamar Stotra chimes, and temple bells for personal use.',
+  alternates: {
+    canonical: '/ringtones',
+  },
 };
 
 export default function RingtonesPage() {

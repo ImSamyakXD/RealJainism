@@ -108,6 +108,9 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: `${tirth.name} — Sacred Digambar Tirth | RealJainism`,
     description: tirth.description,
+    alternates: {
+      canonical: `/tirths/${tirth.slug || slug}`,
+    },
   };
 }
 

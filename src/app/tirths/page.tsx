@@ -9,6 +9,9 @@ import TirthsClient from './components/TirthsClient';
 export const metadata = {
   title: 'Jain Tirth & Temple Directory — RealJainism',
   description: 'Explore verified Jain pilgrimage sites across India — Siddh Kshetras, Atishay Kshetras, and historic temple complexes with maps, darshan timings, and travel guides.',
+  alternates: {
+    canonical: '/tirths',
+  },
 };
 
 export default function TirthsPage() {

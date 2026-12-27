@@ -9,6 +9,9 @@ import WallpapersClient from '@/app/wallpapers/components/WallpapersClient';
 export const metadata = {
   title: 'Jain Wallpapers & Ringtones — RealJainism',
   description: 'Download beautiful Jain devotional wallpapers and ringtones. Free for personal use.',
+  alternates: {
+    canonical: '/wallpapers',
+  },
 };
 
 export default function WallpapersPage() {

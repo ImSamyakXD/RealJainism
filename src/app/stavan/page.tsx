@@ -11,6 +11,9 @@ export const metadata = {
   title: 'Stavan & Bhakti — Stuti, Path, Stotra, Poojan, Aarti & Bhajan | RealJainism',
   description:
     'Read and recite Jain Stuti, Path, Stotra, Poojan, Aarti, Bhajan, and Bhakti in Hindi and English with devotional videos and meanings.',
+  alternates: {
+    canonical: '/stavan',
+  },
 };
 
 export default async function StavanPage() {
