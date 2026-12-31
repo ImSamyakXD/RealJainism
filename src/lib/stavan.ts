@@ -93,7 +93,7 @@ export function getYoutubeEmbedUrl(url?: string): string | null {
   return null;
 }
 
-function getFallbackEntries(): StavanEntry[] {
+function getFallbackEntries(includeContent = true): StavanEntry[] {
   return (fallbackEntries as any[]).map((item) => ({
     id: item.id || 'navkar-mantra',
     slug: item.slug || item.id || 'navkar-mantra',
@@ -103,11 +103,50 @@ function getFallbackEntries(): StavanEntry[] {
     language: item.language || 'Prakrit',
     author: item.author || '',
     cover_image_url: item.cover_image_url || '',
-    content: item.content || item.lyrics || '',
-    meaning: item.meaning || '',
+    content: includeContent ? item.content || item.lyrics || '' : '',
+    meaning: includeContent ? item.meaning || '' : '',
     youtube_url: item.youtube_url || '',
     is_published: true,
   }));
+}
+
+export async function fetchAllStavanSummaries(includeDrafts = false): Promise<StavanEntry[]> {
+  try {
+    let query = mediaSupabase
+      .from('stavan_bhakti')
+      .select(
+        'id, slug, title, hindi_title, category, language, author, cover_image_url, youtube_url, is_published, created_at, updated_at'
+      )
+      .order('created_at', { ascending: false });
+
+    if (!includeDrafts) {
+      query = query.eq('is_published', true);
+    }
+
+    const { data, error } = await query;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      return data.map((row: any) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        hindi_title: row.hindi_title || '',
+        category: normalizeCategory(row.category),
+        language: row.language || 'Hindi',
+        author: row.author || '',
+        cover_image_url: (row.cover_image_url || '').trim(),
+        content: '',
+        meaning: '',
+        youtube_url: (row.youtube_url || '').trim(),
+        is_published: row.is_published !== false,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      }));
+    }
+  } catch {
+    // fallback below
+  }
+
+  return getFallbackEntries(false);
 }
 
 export async function fetchAllStavans(includeDrafts = false): Promise<StavanEntry[]> {

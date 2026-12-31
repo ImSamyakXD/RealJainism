@@ -86,14 +86,16 @@ export default function Footer() {
           <Link href="/" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Home</Link>
           <Link href="/panchang" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Panchang</Link>
           <Link href="/tirths" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Tirths</Link>
+          <Link href="/stavan" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Stavan</Link>
           <Link href="/chaturmas" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Chaturmas</Link>
           <Link href="/wallpapers" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Wallpapers</Link>
+          <Link href="/ringtones" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Ringtones</Link>
           <a href="https://www.instagram.com/real__jainism/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Instagram</a>
           <Link href="/#contact" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Contact</Link>
           <span className="text-muted-foreground">·</span>
           <Link href="/#contact" className="hover:text-foreground transition-colors min-h-[44px] flex items-center">Privacy</Link>
           <span className="text-muted-foreground">·</span>
-          <Link href="/admin" className="hover:text-primary transition-colors min-h-[44px] flex items-center text-primary/80 font-bold">Admin Portal</Link>
+          <Link href="/admin" rel="nofollow" className="hover:text-primary transition-colors min-h-[44px] flex items-center text-primary/80 font-bold">Admin Portal</Link>
         </nav>
 
         {/* Copyright */}

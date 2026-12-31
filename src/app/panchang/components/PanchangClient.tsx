@@ -77,8 +77,20 @@ function getKalyanakBadgeColor(type: string): string {
   return 'bg-primary/20 border-primary/30 text-primary';
 }
 
-export default function PanchangClient() {
-  const [today, setToday] = useState('');
+interface PanchangClientProps {
+  initialTodayKey?: string;
+  initialPanchang?: PanchangRowData | null;
+  initialKalyanaks?: KalyanakRow[];
+  initialParvs?: ParvRow[];
+}
+
+export default function PanchangClient({
+  initialTodayKey = '',
+  initialPanchang = null,
+  initialKalyanaks = [],
+  initialParvs = [],
+}: PanchangClientProps) {
+  const [today, setToday] = useState(initialTodayKey);
   const [displayDate, setDisplayDate] = useState('');
 
   // Sunrise & Sunset from API
@@ -87,11 +99,11 @@ export default function PanchangClient() {
   const [sunError, setSunError] = useState(false);
 
   // Supabase Panchang, Kalyanak, Parv
-  const [panchang, setPanchang] = useState<PanchangRowData | null>(null);
-  const [panchangLoading, setPanchangLoading] = useState(true);
-  const [kalyanaks, setKalyanaks] = useState<KalyanakRow[]>([]);
-  const [parvs, setParvs] = useState<ParvRow[]>([]);
-  const [parvsLoading, setParvsLoading] = useState(true);
+  const [panchang, setPanchang] = useState<PanchangRowData | null>(initialPanchang);
+  const [panchangLoading, setPanchangLoading] = useState(!initialPanchang);
+  const [kalyanaks, setKalyanaks] = useState<KalyanakRow[]>(initialKalyanaks);
+  const [parvs, setParvs] = useState<ParvRow[]>(initialParvs);
+  const [parvsLoading, setParvsLoading] = useState(initialParvs.length === 0);
 
   // Parv Filter: 'today' | 'upcoming' | 'all'
   const [activeTab, setActiveTab] = useState<'today' | 'upcoming' | 'all'>('upcoming');

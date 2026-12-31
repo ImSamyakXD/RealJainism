@@ -42,7 +42,7 @@ export default function StavanClient({ initialEntries }: Props) {
       return (
         entry.title.toLowerCase().includes(q) ||
         (entry.hindi_title || '').toLowerCase().includes(q) ||
-        entry.content.toLowerCase().includes(q) ||
+        (entry.content || '').toLowerCase().includes(q) ||
         (entry.author || '').toLowerCase().includes(q)
       );
     });

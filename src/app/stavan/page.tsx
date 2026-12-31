@@ -1,11 +1,10 @@
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 600;
 
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StavanClient from '@/app/stavan/components/StavanClient';
-import { fetchAllStavans } from '@/lib/stavan';
+import { fetchAllStavanSummaries } from '@/lib/stavan';
 
 export const metadata = {
   title: 'Stavan & Bhakti — Stuti, Path, Stotra, Poojan, Aarti & Bhajan | RealJainism',
@@ -17,7 +16,7 @@ export const metadata = {
 };
 
 export default async function StavanPage() {
-  const initialEntries = await fetchAllStavans(false);
+  const initialEntries = await fetchAllStavanSummaries(false);
 
   return (
     <>

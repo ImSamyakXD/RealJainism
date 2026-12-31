@@ -1,5 +1,4 @@
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 import React from 'react';
@@ -48,8 +47,44 @@ export default async function StavanDetailPage({ params }: Props) {
     notFound();
   }
 
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://realjainism.bot.cd').replace(/\/$/, '');
+  const pageUrl = `${baseUrl}/stavan/${entry.slug}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+          { '@type': 'ListItem', position: 2, name: 'Stavan & Bhakti', item: `${baseUrl}/stavan` },
+          { '@type': 'ListItem', position: 3, name: entry.hindi_title || entry.title, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'Article',
+        headline: entry.hindi_title ? `${entry.hindi_title} (${entry.title})` : entry.title,
+        description: entry.content.slice(0, 155).replace(/\n/g, ' '),
+        inLanguage: entry.language || 'hi',
+        mainEntityOfPage: pageUrl,
+        ...(entry.author ? { author: { '@type': 'Person', name: entry.author } } : {}),
+        ...(entry.cover_image_url ? { image: entry.cover_image_url } : {}),
+        ...(entry.created_at ? { datePublished: entry.created_at } : {}),
+        ...(entry.updated_at ? { dateModified: entry.updated_at } : {}),
+        publisher: {
+          '@type': 'Organization',
+          name: 'RealJainism',
+          url: baseUrl,
+        },
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
       <main className="min-h-screen pt-20 bg-background">
         <StavanReaderClient entry={entry} />

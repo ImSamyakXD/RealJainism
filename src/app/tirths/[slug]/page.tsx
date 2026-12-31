@@ -1,5 +1,4 @@
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 import React from 'react';
 import { notFound } from 'next/navigation';
@@ -119,8 +118,51 @@ export default async function TirthDetailPage({ params }: Props) {
   const tirth = await getTirthBySlug(slug);
   if (!tirth) notFound();
 
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://realjainism.bot.cd').replace(/\/$/, '');
+  const canonicalSlug = tirth.slug || slug;
+  const pageUrl = `${baseUrl}/tirths/${canonicalSlug}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+          { '@type': 'ListItem', position: 2, name: 'Jain Tirths', item: `${baseUrl}/tirths` },
+          { '@type': 'ListItem', position: 3, name: tirth.name, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'Place',
+        name: tirth.name,
+        description: tirth.description,
+        url: pageUrl,
+        ...(tirth.cover_image_url ? { image: tirth.cover_image_url } : {}),
+        address: {
+          '@type': 'PostalAddress',
+          ...(tirth.city ? { addressLocality: tirth.city } : {}),
+          ...(tirth.state ? { addressRegion: tirth.state } : {}),
+          addressCountry: 'IN',
+        },
+        ...(tirth.latitude && tirth.longitude
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: tirth.latitude,
+                longitude: tirth.longitude,
+              },
+            }
+          : {}),
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
       <main className="min-h-screen pt-20 bg-background">
         <TirthDetailClient slug={slug} initialData={tirth} />

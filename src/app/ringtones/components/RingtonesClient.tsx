@@ -65,9 +65,15 @@ const fallbackRingtones: Ringtone[] = [
   },
 ];
 
-export default function RingtonesClient() {
-  const [ringtonesList, setRingtonesList] = useState<Ringtone[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function RingtonesClient({
+  initialRingtones,
+}: {
+  initialRingtones?: Ringtone[];
+}) {
+  const [ringtonesList, setRingtonesList] = useState<Ringtone[]>(
+    initialRingtones && initialRingtones.length > 0 ? initialRingtones : fallbackRingtones
+  );
+  const [loading, setLoading] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -76,8 +82,9 @@ export default function RingtonesClient() {
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Fetch ringtones dynamically from admin API & Supabase
+  // Fetch ringtones dynamically from admin API & Supabase only if not provided by SSR
   useEffect(() => {
+    if (initialRingtones && initialRingtones.length > 0) return;
     async function fetchRingtones() {
       try {
         const res = await fetch('/api/admin/ringtones', { cache: 'no-store' });

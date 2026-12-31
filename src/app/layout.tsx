@@ -59,7 +59,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="hi" className={`${plusJakarta.variable} ${notoDevanagari.variable} ${yatraOne.variable}`}>
+    <html lang="en" className={`${plusJakarta.variable} ${notoDevanagari.variable} ${yatraOne.variable}`}>
       <body className={`${plusJakarta.className} ${notoDevanagari.variable} ${yatraOne.variable}`}>
         {children}
         <ChatWidget />

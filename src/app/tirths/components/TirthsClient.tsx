@@ -62,9 +62,9 @@ function getTirthCategory(type: string): 'siddh' | 'atishay' | 'heritage' {
   return 'heritage';
 }
 
-export default function TirthsClient() {
-  const [tirths, setTirths] = useState<Tirth[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function TirthsClient({ initialTirths = [] }: { initialTirths?: Tirth[] }) {
+  const [tirths, setTirths] = useState<Tirth[]>(initialTirths);
+  const [loading, setLoading] = useState(initialTirths.length === 0);
   const [query, setQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'atishay' | 'siddh' | 'heritage'>('all');
@@ -74,6 +74,7 @@ export default function TirthsClient() {
   const gridTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (initialTirths.length > 0) return;
     async function fetchTirths() {
       try {
         const apiRes = await fetch('/api/admin/tirths?limit=1000', { cache: 'no-store' });
@@ -122,7 +123,7 @@ export default function TirthsClient() {
       }
     }
     fetchTirths();
-  }, []);
+  }, [initialTirths.length]);
 
   const states = useMemo(
     () => Array.from(new Set(tirths.map((t) => t.state))).sort(),

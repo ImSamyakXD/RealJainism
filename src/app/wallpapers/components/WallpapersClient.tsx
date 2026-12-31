@@ -105,9 +105,15 @@ const sampleRingtones: Ringtone[] = [
   },
 ];
 
-export default function WallpapersClient() {
-  const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function WallpapersClient({
+  initialWallpapers,
+}: {
+  initialWallpapers?: Wallpaper[];
+}) {
+  const [wallpapers, setWallpapers] = useState<Wallpaper[]>(
+    initialWallpapers && initialWallpapers.length > 0 ? initialWallpapers : fallbackWallpapers
+  );
+  const [loading, setLoading] = useState(false);
   const [selectedWallpaper, setSelectedWallpaper] = useState<Wallpaper | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [playingRingtoneId, setPlayingRingtoneId] = useState<string | null>(null);
@@ -115,8 +121,9 @@ export default function WallpapersClient() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Fetch wallpapers dynamically from admin API & Supabase
+  // Fetch wallpapers dynamically from admin API & Supabase only if not provided by SSR
   useEffect(() => {
+    if (initialWallpapers && initialWallpapers.length > 0) return;
     async function fetchWallpapers() {
       try {
         const res = await fetch('/api/admin/wallpapers', { cache: 'no-store' });
