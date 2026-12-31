@@ -4,7 +4,7 @@ import AppImage from '@/components/ui/AppImage';
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-20">
+    <section className="relative min-h-[640px] lg:min-h-[min(100vh,880px)] flex flex-col justify-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20">
       {/* Atmospheric background blobs */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="blob-primary absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full animate-pulse_slow" />
