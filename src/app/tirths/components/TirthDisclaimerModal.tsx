@@ -23,18 +23,15 @@ export default function TirthDisclaimerModal({
     try {
       const accepted = localStorage.getItem(TIRTH_DISCLAIMER_STORAGE_KEY) === 'true';
       setHasPreviouslyAccepted(accepted);
-
-      if (forceOpen) {
-        setIsOpen(true);
-        setAgreed(true);
-      } else if (!accepted) {
-        setIsOpen(true);
-        setAgreed(false);
-      }
     } catch {
-      if (!forceOpen) {
-        setIsOpen(true);
-      }
+      // ignore storage errors
+    }
+
+    if (forceOpen) {
+      setIsOpen(true);
+      setAgreed(true);
+    } else {
+      setIsOpen(false);
     }
   }, [forceOpen]);
 
